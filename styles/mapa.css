@@ -1,0 +1,52 @@
+.t20-mapa .window-content { padding: 0; overflow: hidden; }
+.t20-mapa-root { display: flex; flex-direction: column; height: 100%; --t20m-npc: #c9a24a; --t20m-nota: #7aa2f7; --t20m-linha: rgba(160,160,170,.35); --t20m-fundo: #16161c; }
+.t20-mapa .barra { display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.1); flex: 0 0 auto; }
+.t20-mapa .barra button { flex: 0 0 auto; width: auto; white-space: nowrap; }
+.t20-mapa .barra .busca { flex: 1 1 auto; }
+.t20-mapa .barra select { flex: 0 0 160px; }
+.t20-mapa .barra .check { display: flex; align-items: center; gap: 4px; white-space: nowrap; flex: 0 0 auto; }
+.t20-mapa .corpo { display: flex; flex: 1 1 auto; min-height: 0; }
+
+.t20-mapa svg.grafo { flex: 1 1 auto; height: 100%; background: radial-gradient(circle at center, #20202a, var(--t20m-fundo)); cursor: grab; touch-action: none; user-select: none; }
+.t20-mapa svg.grafo:active { cursor: grabbing; }
+.t20-mapa svg line { stroke: var(--t20m-linha); stroke-width: 1.4; transition: opacity .15s; }
+.t20-mapa svg .no { cursor: pointer; transition: opacity .15s; }
+.t20-mapa svg .no text { fill: #ddd; font-size: 11px; text-anchor: middle; paint-order: stroke; stroke: #111; stroke-width: 3px; pointer-events: none; }
+.t20-mapa svg .npc .borda { fill: #222; stroke: var(--t20m-npc); stroke-width: 2.5; }
+.t20-mapa svg .npc text { font-size: 12px; font-weight: bold; }
+.t20-mapa svg .nota circle { fill: var(--t20m-nota); stroke: #0d1020; stroke-width: 1.5; }
+.t20-mapa svg .no:hover circle { filter: brightness(1.25); }
+.t20-mapa svg.foco .no:not(.ativo), .t20-mapa svg.foco line:not(.ativo) { opacity: .15; }
+.t20-mapa svg line.ativo { stroke: #e8d49a; stroke-width: 2; }
+.t20-mapa svg .selecionado .borda, .t20-mapa svg .nota.selecionado circle { stroke: #fff; stroke-width: 3.5; }
+.t20-mapa svg .no.apagado { opacity: .12; }
+
+.t20-mapa .painel { flex: 0 0 300px; overflow-y: auto; padding: 8px 10px; border-left: 1px solid rgba(255,255,255,.1); }
+.t20-mapa .painel h2 { margin: 6px 0; border: none; }
+.t20-mapa .painel h3 { margin: 10px 0 4px; font-size: 1em; opacity: .8; }
+.t20-mapa .painel .voltar { width: auto; margin-bottom: 6px; }
+.t20-mapa .painel .botoes { display: flex; gap: 6px; margin: 8px 0; }
+.t20-mapa .npc-cab { display: flex; align-items: center; gap: 8px; }
+.t20-mapa .npc-cab img { width: 56px; height: 56px; object-fit: cover; border-radius: 50%; border: 2px solid var(--t20m-npc); }
+.t20-mapa ul.notas { list-style: none; margin: 0; padding: 0; }
+.t20-mapa ul.notas li { padding: 6px 8px; margin-bottom: 4px; border-radius: 4px; border-left: 3px solid var(--t20m-nota); background: rgba(255,255,255,.04); cursor: pointer; display: flex; flex-direction: column; }
+.t20-mapa ul.notas li:hover { background: rgba(255,255,255,.1); }
+.t20-mapa ul.notas li span { font-size: .85em; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t20-mapa .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.t20-mapa .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 12px; background: rgba(201,162,74,.2); cursor: pointer; }
+.t20-mapa .chip img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; border: none; }
+.t20-mapa .texto { white-space: pre-wrap; margin: 10px 0; line-height: 1.4; }
+.t20-mapa .vazio, .t20-mapa .dica { opacity: .6; font-size: .9em; }
+
+.t20-mapa-editor .lista-npcs { max-height: 220px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 4px; }
+.t20-mapa-editor .lista-npcs .npc { display: flex; align-items: center; gap: 6px; padding: 2px; cursor: pointer; }
+.t20-mapa-editor .lista-npcs img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: none; }
+.t20-mapa-abrir { margin-top: 4px; }
+.t20-mapa-root { --t20m-local: #6fcf97; }
+.t20-mapa svg .local rect { fill: var(--t20m-local); stroke: #0d2016; stroke-width: 2; }
+.t20-mapa svg .local text { fill: #bff0d2; font-weight: bold; }
+.t20-mapa svg .local.selecionado rect { stroke: #fff; stroke-width: 3.5; }
+.t20-mapa ul.notas li.local { border-left-color: var(--t20m-local); }
+.t20-mapa .tag-local { color: var(--t20m-local); font-size: .9em; }
+.t20-mapa .campo-ficha { max-height: 220px; overflow-y: auto; padding: 6px; background: rgba(255,255,255,.04); border-radius: 4px; }
+.t20-mapa .campo-ficha img { max-width: 100%; }
