@@ -298,7 +298,7 @@ class MapaNPCs extends ApplicationV2 {
         novos++;
         // nota nova nasce perto do primeiro NPC ligado
         const vizinho = nd.tipo !== "npc" && (nd.ref.npcs ?? []).map((id) => [antigos.get("a:" + id), salvas["a:" + id]].find(ok)).find(Boolean);
-        const base = vizinho ?? { x: 0, y: 0 };
+        const base = vizinho || { x: 0, y: 0 };
         const ang = Math.random() * Math.PI * 2;
         const raio = vizinho ? 50 : 80 + Math.random() * 220;
         nd.x = base.x + Math.cos(ang) * raio;
