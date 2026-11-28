@@ -228,7 +228,7 @@ class MapaNPCs extends ApplicationV2 {
       .filter((n) => !q || this.#notaCasa(n, q))
       .sort((a, b) => (b.atualizada ?? 0) - (a.atualizada ?? 0));
     return `<h3>Notas (${lista.length})</h3>${this.#listaNotas(lista)}
-      <p class="dica">Arraste os nós · roda do mouse = zoom · clique duplo abre a nota ou a ficha.</p>`;
+      <p class="dica">Arraste os nós (ficam fixos; Shift+clique solta) · roda do mouse = zoom · clique duplo abre a nota ou a ficha.</p>`;
   }
 
   #notaCasa(n, q) {
@@ -244,6 +244,8 @@ class MapaNPCs extends ApplicationV2 {
   /* ----- Grafo ----- */
 
   _onRender(context, options) {
+    cancelAnimationFrame(this._raf);
+    this._raf = null;
     this.#montarGrafo();
     this.#desenhar();
     const svg = this.element.querySelector("svg.grafo");
@@ -289,12 +291,13 @@ class MapaNPCs extends ApplicationV2 {
     const porId = new Map(nodes.map((n) => [n.id, n]));
     let novos = 0;
     for (const nd of nodes) {
-      const old = antigos.get(nd.id) ?? salvas[nd.id];
-      if (old) { nd.x = old.x; nd.y = old.y; }
+      const ok = (p) => p && Number.isFinite(p.x) && Number.isFinite(p.y);
+      const old = [antigos.get(nd.id), salvas[nd.id]].find(ok);
+      if (old) { nd.x = old.x; nd.y = old.y; nd.fixo = !!old.fixo; }
       else {
         novos++;
         // nota nova nasce perto do primeiro NPC ligado
-        const vizinho = nd.tipo !== "npc" && (nd.ref.npcs ?? []).map((id) => antigos.get("a:" + id) ?? salvas["a:" + id]).find(Boolean);
+        const vizinho = nd.tipo !== "npc" && (nd.ref.npcs ?? []).map((id) => [antigos.get("a:" + id), salvas["a:" + id]].find(ok)).find(Boolean);
         const base = vizinho ?? { x: 0, y: 0 };
         const ang = Math.random() * Math.PI * 2;
         const raio = vizinho ? 50 : 80 + Math.random() * 220;
@@ -330,7 +333,7 @@ class MapaNPCs extends ApplicationV2 {
       if (n.tipo === "local") return `<g class="no local"><rect x="${-n.r}" y="${-n.r}" width="${n.r * 2}" height="${n.r * 2}" rx="3" transform="rotate(45)"></rect><text y="${n.r + 16}">${esc(n.label)}</text></g>`;
       return `<g class="no nota"><circle r="${n.r}"></circle><text y="${n.r + 13}">${esc(n.label)}</text></g>`;
     }).join("");
-    nodes.forEach((n, i) => { n.el = gN.children[i]; n.el.dataset.id = n.id; });
+    nodes.forEach((n, i) => { n.el = gN.children[i]; n.el.dataset.id = n.id; n.el.classList.toggle("fixo", !!n.fixo); });
   }
 
   #aplicarVista() {
@@ -349,8 +352,8 @@ class MapaNPCs extends ApplicationV2 {
 
   #simular() {
     cancelAnimationFrame(this._raf);
-    const nodes = [...this._nodes.values()];
     const passo = () => {
+      const nodes = [...this._nodes.values()];
       const k = this._alpha;
       for (const n of nodes) { n.fx = -n.x * 0.004; n.fy = -n.y * 0.004; } // gravidade ao centro
       for (let i = 0; i < nodes.length; i++) {
@@ -384,21 +387,20 @@ class MapaNPCs extends ApplicationV2 {
       this.#atualizarPosicoes();
       this._alpha *= 0.975;
       if (this._alpha > 0.01 || this._drag) this._raf = requestAnimationFrame(passo);
-      else this._salvarPos();
+      else { this._raf = null; this._salvarPos(); }
     };
     this._raf = requestAnimationFrame(passo);
   }
 
   #aquecer(a = 0.3) {
-    const parado = this._alpha <= 0.01;
     this._alpha = Math.max(this._alpha, a);
-    if (parado) this.#simular();
+    if (!this._raf) this.#simular();
   }
 
   async #salvarPosicoes() {
     if (!this.editavel || !this._nodes.size) return;
     const pos = {};
-    for (const n of this._nodes.values()) pos[n.id] = { x: Math.round(n.x), y: Math.round(n.y) };
+    for (const n of this._nodes.values()) if (Number.isFinite(n.x) && Number.isFinite(n.y)) pos[n.id] = { x: Math.round(n.x), y: Math.round(n.y), fixo: !!n.fixo };
     await this.alvo.update({ [`flags.${MOD}.pos`]: pos });
   }
 
@@ -479,8 +481,8 @@ class MapaNPCs extends ApplicationV2 {
       if (this._drag) {
         const { n, moved } = this._drag;
         this._drag = null;
-        n.fixo = false;
-        if (moved) this._salvarPos();
+        if (moved) { n.fixo = true; n.el.classList.add("fixo"); this._salvarPos(); }
+        else if (ev.shiftKey && n.fixo) { n.fixo = false; n.el.classList.remove("fixo"); this.#aquecer(0.3); }
         else {
           const agora = Date.now();
           const duplo = this._ultimoClique?.id === n.id && agora - this._ultimoClique.t < 400;
@@ -591,9 +593,11 @@ Hooks.once("init", () => {
   });
 });
 
-Hooks.once("ready", () => {
+function registrarApi() {
   game.modules.get(MOD).api = { abrir: abrirMapa, editarNota: (npcId) => editarNota(game.user, {}, npcId ? [npcId] : []) };
-});
+}
+if (game.ready) registrarApi();
+else Hooks.once("ready", registrarApi);
 
 // Botão nos controles de cena (camada de tokens)
 Hooks.on("getSceneControlButtons", (controls) => {
